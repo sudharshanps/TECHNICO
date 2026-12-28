@@ -1,0 +1,66 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Only authenticated administrators listed in the `admins` collection
+    // or with custom claim `admin == true` may modify website content or read enquiries & audit logs.
+    function isAdmin() {
+      return request.auth != null && (
+        request.auth.token.admin == true ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Public read access for catalogue data and site content
+    match /products/{productId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /catalogues/{catalogueId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /siteContent/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Enquiries: anyone may submit a validated enquiry; only admins may read/update/delete.
+    match /enquiries/{enquiryId} {
+      allow create: if
+        request.resource.data.fullName is string &&
+        request.resource.data.fullName.size() >= 2 &&
+        request.resource.data.fullName.size() <= 120 &&
+        request.resource.data.phone is string &&
+        request.resource.data.phone.size() >= 8 &&
+        request.resource.data.phone.size() <= 20 &&
+        request.resource.data.email is string &&
+        request.resource.data.message is string &&
+        request.resource.data.status == 'new';
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Activity / audit logs: append-only for enquiry creation or admin actions; only admins may read.
+    match /activityLogs/{logId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() || (
+        request.resource.data.action == 'enquiry.created' &&
+        request.resource.data.entityType == 'enquiry' &&
+        request.resource.data.actor is string
+      );
+      allow update, delete: if false;
+    }
+
+    // Admin membership records can only be managed via Firebase Console / Admin SDK
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+  }
+}
