@@ -13,7 +13,7 @@ export function Footer() {
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12">
           {/* Brand column with crisp red wordmark on white badge */}
           <div className="lg:col-span-4">
-            <div className="inline-flex rounded-lg bg-white px-4 py-2.5 shadow-sm">
+            <div className="inline-flex rounded-lg border-b-[3px] border-b-[#C8102E] bg-white px-4 py-2.5 shadow-sm">
               <img
                 src={SITE_CONFIG.logoPath}
                 alt="TECHNICO LABORATORY PRODUCTS"
@@ -54,7 +54,6 @@ export function Footer() {
               <li><Link to="/industries" className="transition-colors hover:text-white">Industries Served</Link></li>
               <li><Link to="/catalogues" className="transition-colors hover:text-white">Catalogue Downloads</Link></li>
               <li><Link to="/contact" className="transition-colors hover:text-white">Contact &amp; Quote</Link></li>
-              <li><Link to="/admin" className="transition-colors hover:text-white">Admin Portal</Link></li>
             </ul>
           </div>
 
@@ -124,7 +123,7 @@ export function Footer() {
       </div>
 
       <div className="border-t border-white/10 bg-[#051527]">
-        <div className="container-editorial flex flex-col items-center justify-between gap-3 py-5 pb-20 text-xs text-white/60 sm:flex-row sm:pb-5">
+        <div className="container-editorial flex flex-col items-center justify-between gap-3 pb-24 pt-5 text-xs text-white/60 sm:flex-row sm:pb-24">
           <p>© {new Date().getFullYear()} {SITE_CONFIG.legalName}. All rights reserved.</p>
           <p>Authentic product imagery sourced directly from the official TECHNICO catalogue.</p>
         </div>

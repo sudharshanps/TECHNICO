@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { Breadcrumbs } from '../components/Breadcrumbs';
+import { Seo } from '../components/Seo';
 import { Reveal } from '../components/Reveal';
 
 const LAB_SOLUTIONS = [
@@ -93,6 +94,11 @@ const LAB_SOLUTIONS = [
 export function SolutionsPage() {
   return (
     <div className="bg-[#F4F7FB] pb-20">
+      <Seo
+        title="Laboratory Solutions — TECHNICO LABORATORY PRODUCTS"
+        description="Complete laboratory environments for Chemistry, Physics, Electronics, Biology, Microbiology, Biotechnology, Industrial Testing, QC, and R&D laboratories."
+        path="/solutions"
+      />
       <section className="bg-[#0B2545] py-14 text-white lg:py-20">
         <div className="container-editorial">
           <Breadcrumbs items={[{ label: 'Laboratory Solutions' }]} light />

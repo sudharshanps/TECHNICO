@@ -3,18 +3,36 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="google-site-verification" content="5brJw48nCoMW8NXfQirSQ632kQe4XJN6GcSop9rBsHc" />
     <title>TECHNICO LABORATORY PRODUCTS — Engineering Better Laboratories</title>
     <meta
       name="description"
       content="TECHNICO Laboratory Products designs and supplies modular laboratory furniture, fume hoods, laminar air flow cabinets, biosafety cabinets, storage systems, and safety storage cabinets for education, research, pharma, and industry."
     />
+
+    <!-- Open Graph / Social Sharing (absolute URLs; canonical set per route by Seo.tsx) -->
+    <meta property="og:site_name" content="TECHNICO LABORATORY PRODUCTS" />
     <meta property="og:title" content="TECHNICO LABORATORY PRODUCTS — Engineering Better Laboratories" />
     <meta
       property="og:description"
       content="Comprehensive laboratory furniture and equipment solutions for modern research, education, pharmaceutical, and industrial environments."
     />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="/assets/products/chemistry-lab/chemistry-lab-blue-white-01.jpg" />
+    <meta property="og:url" content="https://technico-labs.netlify.app/" />
+    <meta property="og:image" content="https://technico-labs.netlify.app/assets/products/physics-lab/physics-instrument-lab-main.jpg" />
+    <meta property="og:image:width" content="1376" />
+    <meta property="og:image:height" content="774" />
+    <meta property="og:image:alt" content="TECHNICO Laboratory Products modular blue and white laboratory work tables" />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="TECHNICO LABORATORY PRODUCTS — Engineering Better Laboratories" />
+    <meta
+      name="twitter:description"
+      content="Comprehensive laboratory furniture and equipment solutions for modern research, education, pharmaceutical, and industrial environments."
+    />
+    <meta name="twitter:image" content="https://technico-labs.netlify.app/assets/products/physics-lab/physics-instrument-lab-main.jpg" />
+
     <link rel="icon" type="image/png" href="/assets/logo/technico-logo.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -24,6 +42,23 @@
     />
   </head>
   <body class="bg-[#F4F7FB] text-[#0F1D2E] antialiased selection:bg-[#1D63B8]/20 selection:text-[#0B2545]">
+    <!-- Static hidden form so Netlify Forms detects all fields at build time -->
+    <form name="enquiry" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input type="hidden" name="form-name" value="enquiry" />
+      <p hidden>
+        <label>Don't fill this out: <input name="bot-field" /></label>
+      </p>
+      <input type="text" name="fullName" />
+      <input type="text" name="company" />
+      <input type="email" name="email" />
+      <input type="tel" name="phone" />
+      <input type="text" name="city" />
+      <input type="text" name="productCategory" />
+      <input type="text" name="productName" />
+      <input type="text" name="quantity" />
+      <textarea name="message"></textarea>
+    </form>
+
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

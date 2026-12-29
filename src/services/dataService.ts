@@ -258,10 +258,13 @@ export async function submitEnquiry(
     const docRef = await addDoc(collection(db, 'enquiries'), docData);
     id = docRef.id;
     mode = 'firebase';
-  } else {
+  } else if (import.meta.env.DEV) {
+    // Dev-only local preview storage; NEVER pretend delivery succeeded in production builds.
     id = `ENQ-${Date.now().toString(36).toUpperCase()}`;
     const existing = readLS<Enquiry[]>(LS_KEYS.enquiries, []);
     writeLS(LS_KEYS.enquiries, [{ id, ...docData }, ...existing]);
+  } else {
+    throw new Error('Enquiry delivery service is not configured for this deployment.');
   }
 
   await logActivity({

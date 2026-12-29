@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, Download, Info, ShieldCheck } from 'lucide-react';
 import { Breadcrumbs } from '../components/Breadcrumbs';
+import { Seo } from '../components/Seo';
 import { Reveal } from '../components/Reveal';
 import { SITE_CONFIG } from '../config/site';
 
@@ -21,6 +22,11 @@ const SALIENT_FEATURES = [
 export function AboutPage() {
   return (
     <div className="bg-[#F4F7FB]">
+      <Seo
+        title="About Us — TECHNICO LABORATORY PRODUCTS"
+        description="Modular electro-galvanized steel laboratory furniture construction, salient features, and Coimbatore branch details from the official TECHNICO catalogue."
+        path="/about"
+      />
       {/* Page Hero */}
       <section className="bg-[#0B2545] py-14 text-white lg:py-20">
         <div className="container-editorial">

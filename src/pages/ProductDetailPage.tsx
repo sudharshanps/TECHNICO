@@ -10,6 +10,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import { Breadcrumbs } from '../components/Breadcrumbs';
+import { Seo } from '../components/Seo';
 import { SpecificationTable } from '../components/SpecificationTable';
 import { ProductCard } from '../components/ProductCard';
 import { useStore } from '../context/StoreContext';
@@ -37,6 +38,12 @@ export function ProductDetailPage() {
   if (!product) {
     return (
       <div className="container-editorial py-24 text-center">
+        <Seo
+          title="Product Not Found — TECHNICO LABORATORY PRODUCTS"
+          description="The requested product could not be found in the TECHNICO catalogue."
+          path={`/product/${productSlug || ''}`}
+          noIndex
+        />
         <h1 className="text-2xl font-bold text-[#0F1D2E]">Product Not Found</h1>
         <p className="mt-2 text-sm text-[#52657A]">
           The product you are looking for could not be found in the catalogue.
@@ -53,6 +60,12 @@ export function ProductDetailPage() {
 
   return (
     <div className="bg-[#F4F7FB] pb-20">
+      <Seo
+        title={`${product.name}${product.modelNumber ? ` (${product.modelNumber})` : ''} — TECHNICO`}
+        description={product.shortDescription}
+        path={`/product/${product.slug}`}
+        image={product.image}
+      />
       <div className="border-b border-[#DCE5F0] bg-white py-5">
         <div className="container-editorial">
           <Breadcrumbs

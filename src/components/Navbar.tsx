@@ -46,7 +46,7 @@ export function Navbar() {
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${
+        className={`fixed inset-x-0 top-0 z-40 border-t-[2px] border-t-[#C8102E] transition-all duration-300 ${
           scrolled
             ? 'border-b border-[#DCE5F0] bg-white/95 shadow-subtle backdrop-blur-md'
             : 'border-b border-[#DCE5F0]/80 bg-white'
@@ -69,10 +69,6 @@ export function Navbar() {
                 <Phone className="h-3 w-3" />
                 <span>{SITE_CONFIG.branch.landline}</span>
               </a>
-              <span className="h-3 w-px bg-white/25" />
-              <Link to="/admin" className="text-white/80 transition-colors hover:text-white">
-                Admin Portal
-              </Link>
             </div>
           </div>
         </div>
@@ -299,9 +295,6 @@ export function Navbar() {
                 </Link>
                 <Link to="/contact" className="block rounded-md px-3 py-2.5 text-sm font-semibold text-[#0F1D2E] hover:bg-[#EEF4FA]">
                   Contact
-                </Link>
-                <Link to="/admin" className="block rounded-md px-3 py-2.5 text-sm font-medium text-[#52657A] hover:bg-[#EEF4FA]">
-                  Admin Portal
                 </Link>
                 <div className="pt-3">
                   <Link to="/contact#enquiry" className="btn-primary w-full">

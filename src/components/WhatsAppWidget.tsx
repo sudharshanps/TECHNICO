@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ExternalLink, MessageCircle, Phone, X } from 'lucide-react';
 import { SITE_CONFIG, getWhatsAppUrl } from '../config/site';
@@ -7,6 +7,23 @@ import { useWhatsApp } from '../context/WhatsAppContext';
 export function WhatsAppWidget() {
   const { isOpen, productName, openWhatsApp, closeWhatsApp } = useWhatsApp();
   const panelRef = useRef<HTMLDivElement>(null);
+  const [hideOnMobileHero, setHideOnMobileHero] = useState(false);
+
+  // On narrow mobile screens (<640px), the Hero already has a prominent "WhatsApp Desk" button.
+  // Hide the floating trigger while at the very top of the page so it never overlaps hero thumbnails.
+  useEffect(() => {
+    const updateVisibility = () => {
+      const isMobile = window.innerWidth < 640;
+      setHideOnMobileHero(isMobile && window.scrollY < 220);
+    };
+    updateVisibility();
+    window.addEventListener('scroll', updateVisibility, { passive: true });
+    window.addEventListener('resize', updateVisibility);
+    return () => {
+      window.removeEventListener('scroll', updateVisibility);
+      window.removeEventListener('resize', updateVisibility);
+    };
+  }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -26,7 +43,7 @@ export function WhatsAppWidget() {
   }, [isOpen, closeWhatsApp]);
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3" ref={panelRef}>
+    <div className="fixed bottom-4 left-4 z-50 flex flex-col items-start gap-3 sm:bottom-5 sm:left-5" ref={panelRef}>
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -37,7 +54,7 @@ export function WhatsAppWidget() {
             role="dialog"
             aria-modal="false"
             aria-label="Connect with TECHNICO on WhatsApp"
-            className="w-[330px] max-w-[calc(100vw-2.5rem)] overflow-hidden rounded-xl border border-[#DCE5F0] bg-white shadow-elevated"
+            className="w-[330px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-[#DCE5F0] bg-white shadow-elevated"
           >
             <div className="flex items-start justify-between bg-[#0B2545] px-5 py-4 text-white">
               <div>
@@ -114,22 +131,30 @@ export function WhatsAppWidget() {
         )}
       </AnimatePresence>
 
-      <motion.button
-        whileHover={{ scale: 1.04 }}
-        whileTap={{ scale: 0.96 }}
-        type="button"
-        onClick={() => (isOpen ? closeWhatsApp() : openWhatsApp())}
-        aria-label="Open WhatsApp contact options"
-        className="group relative flex items-center gap-2.5 rounded-full bg-[#1D63B8] py-3.5 pl-4 pr-5 text-sm font-semibold text-white shadow-elevated transition-colors hover:bg-[#0B2545]"
-      >
-        <span className="relative flex h-5 w-5 items-center justify-center">
-          {!isOpen && (
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#93C5FD] opacity-45" />
-          )}
-          <MessageCircle className="relative h-5 w-5" />
-        </span>
-        <span className="hidden sm:inline">WhatsApp Us</span>
-      </motion.button>
+      <AnimatePresence>
+        {(isOpen || !hideOnMobileHero) && (
+          <motion.button
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.9 }}
+            transition={{ duration: 0.18 }}
+            whileHover={{ scale: 1.04 }}
+            whileTap={{ scale: 0.96 }}
+            type="button"
+            onClick={() => (isOpen ? closeWhatsApp() : openWhatsApp())}
+            aria-label="Open WhatsApp contact options"
+            className="group relative flex items-center gap-2.5 rounded-full bg-[#1D63B8] py-3.5 pl-4 pr-5 text-sm font-semibold text-white shadow-elevated transition-colors hover:bg-[#0B2545]"
+          >
+            <span className="relative flex h-5 w-5 items-center justify-center">
+              {!isOpen && (
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#93C5FD] opacity-45" />
+              )}
+              <MessageCircle className="relative h-5 w-5" />
+            </span>
+            <span className="hidden sm:inline">WhatsApp Us</span>
+          </motion.button>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

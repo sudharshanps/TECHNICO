@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { Breadcrumbs } from '../components/Breadcrumbs';
+import { Seo } from '../components/Seo';
 import { Reveal } from '../components/Reveal';
 
 const SECTORS = [
@@ -57,6 +58,11 @@ const SECTORS = [
 export function IndustriesPage() {
   return (
     <div className="bg-[#F4F7FB] pb-20">
+      <Seo
+        title="Industries We Serve — TECHNICO LABORATORY PRODUCTS"
+        description="Laboratory furniture and equipment applications across education, colleges, universities, R&D, pharmaceuticals, food and beverage, chemical, testing, and QC laboratories."
+        path="/industries"
+      />
       <section className="bg-[#0B2545] py-14 text-white lg:py-20">
         <div className="container-editorial">
           <Breadcrumbs items={[{ label: 'Industries Served' }]} light />

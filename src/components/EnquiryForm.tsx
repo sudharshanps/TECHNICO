@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
-import { AlertCircle, CheckCircle2, Loader2, Send } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Loader2, MessageCircle, Phone, Send } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { submitEnquiry } from '../services/dataService';
+import { isFirebaseConfigured } from '../lib/firebase';
+import { SITE_CONFIG, getWhatsAppUrl } from '../config/site';
 
 interface FormState {
   fullName: string;
@@ -13,6 +15,13 @@ interface FormState {
   productName: string;
   quantity: string;
   message: string;
+  botField: string;
+}
+
+function encodeFormData(data: Record<string, string>): string {
+  return Object.keys(data)
+    .map((key) => `${encodeURIComponent(key)}=${encodeURIComponent(data[key])}`)
+    .join('&');
 }
 
 export function EnquiryForm({
@@ -33,6 +42,7 @@ export function EnquiryForm({
     productName: initialProduct,
     quantity: '',
     message: '',
+    botField: '',
   });
 
   useEffect(() => {
@@ -45,7 +55,7 @@ export function EnquiryForm({
 
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
   const [submitting, setSubmitting] = useState(false);
-  const [result, setResult] = useState<{ id: string; mode: 'firebase' | 'local' } | null>(null);
+  const [submittedRef, setSubmittedRef] = useState<{ id?: string; channel: 'netlify' | 'netlify+firebase' } | null>(null);
   const [submitError, setSubmitError] = useState('');
 
   const validate = (): boolean => {
@@ -71,18 +81,53 @@ export function EnquiryForm({
 
     setSubmitting(true);
     try {
-      const res = await submitEnquiry({
-        fullName: form.fullName.trim(),
-        company: form.company.trim(),
-        email: form.email.trim(),
-        phone: form.phone.trim(),
-        city: form.city.trim(),
-        productCategory: form.productCategory.trim(),
-        productName: form.productName.trim(),
-        quantity: form.quantity.trim(),
-        message: form.message.trim(),
+      // 1. Primary delivery: Netlify Forms (URL-encoded POST to "/")
+      const response = await fetch('/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: encodeFormData({
+          'form-name': 'enquiry',
+          'bot-field': form.botField,
+          fullName: form.fullName.trim(),
+          company: form.company.trim(),
+          email: form.email.trim(),
+          phone: form.phone.trim(),
+          city: form.city.trim(),
+          productCategory: form.productCategory.trim(),
+          productName: form.productName.trim(),
+          quantity: form.quantity.trim(),
+          message: form.message.trim(),
+        }),
       });
-      setResult(res);
+
+      if (!response.ok) {
+        throw new Error(`Form submission failed with HTTP ${response.status}`);
+      }
+
+      // 2. Also persist in Firestore when Firebase keys are configured (never blocks Netlify delivery)
+      let refId: string | undefined;
+      let channel: 'netlify' | 'netlify+firebase' = 'netlify';
+      if (isFirebaseConfigured) {
+        try {
+          const res = await submitEnquiry({
+            fullName: form.fullName.trim(),
+            company: form.company.trim(),
+            email: form.email.trim(),
+            phone: form.phone.trim(),
+            city: form.city.trim(),
+            productCategory: form.productCategory.trim(),
+            productName: form.productName.trim(),
+            quantity: form.quantity.trim(),
+            message: form.message.trim(),
+          });
+          refId = res.id;
+          channel = 'netlify+firebase';
+        } catch {
+          // Netlify delivery already succeeded; ignore optional Firebase mirror failure
+        }
+      }
+
+      setSubmittedRef({ id: refId, channel });
       setForm({
         fullName: '',
         company: '',
@@ -93,9 +138,13 @@ export function EnquiryForm({
         productName: '',
         quantity: '',
         message: '',
+        botField: '',
       });
     } catch {
-      setSubmitError('Unable to submit your enquiry right now. Please try again or reach us directly on WhatsApp.');
+      // Keep ALL typed details intact so the user never loses their enquiry!
+      setSubmitError(
+        'We could not deliver your enquiry online right now. Your details are kept below — please try again or send your enquiry directly via WhatsApp or phone.'
+      );
     } finally {
       setSubmitting(false);
     }
@@ -106,23 +155,23 @@ export function EnquiryForm({
       errors[field] ? 'border-red-400 focus:border-red-500' : 'border-[#B0CAE7] focus:border-[#1D63B8]'
     }`;
 
-  if (result) {
+  if (submittedRef) {
     return (
       <div className="rounded-xl border border-[#93C5FD] bg-[#EEF4FA] p-8 text-center">
         <CheckCircle2 className="mx-auto h-12 w-12 text-[#1D63B8]" />
-        <h3 className="mt-4 text-xl font-bold text-[#0B2545]">Enquiry Received</h3>
+        <h3 className="mt-4 text-xl font-bold text-[#0B2545]">Enquiry Sent</h3>
         <p className="mt-2 text-sm text-[#0F1D2E]">
-          Thank you for contacting TECHNICO. Reference ID:{' '}
-          <span className="font-mono font-bold text-[#0B2545]">{result.id}</span>
+          Thank you for contacting TECHNICO Laboratory Products. Our Coimbatore team has received your enquiry.
+          {submittedRef.id && (
+            <>
+              {' '}Reference ID:{' '}
+              <span className="font-mono font-bold text-[#0B2545]">{submittedRef.id}</span>
+            </>
+          )}
         </p>
-        {result.mode === 'local' && (
-          <p className="mx-auto mt-3 max-w-md rounded-md border border-[#B0CAE7] bg-white px-3 py-2 text-xs text-[#52657A]">
-            Preview mode: stored in local browser storage and visible in the Admin Portal. Connect Firebase environment variables for live cloud database notifications.
-          </p>
-        )}
         <button
           type="button"
-          onClick={() => setResult(null)}
+          onClick={() => setSubmittedRef(null)}
           className="btn-primary mt-6 px-6 py-2.5 text-xs"
         >
           Submit Another Enquiry
@@ -132,18 +181,73 @@ export function EnquiryForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-4">
+    <form
+      name="enquiry"
+      method="POST"
+      data-netlify="true"
+      netlify-honeypot="bot-field"
+      onSubmit={handleSubmit}
+      noValidate
+      className="space-y-4"
+    >
+      <input type="hidden" name="form-name" value="enquiry" />
+      <p className="hidden" aria-hidden="true">
+        <label>
+          Do not fill this out:
+          <input
+            name="bot-field"
+            value={form.botField}
+            onChange={(e) => setForm({ ...form, botField: e.target.value })}
+            tabIndex={-1}
+            autoComplete="off"
+          />
+        </label>
+      </p>
+
       {submitError && (
-        <div className="flex items-start gap-2 rounded-md border border-red-200 bg-red-50 p-3.5 text-xs text-red-800">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>{submitError}</span>
+        <div
+          role="alert"
+          className="rounded-lg border border-red-200 bg-red-50 p-4 text-xs leading-relaxed text-red-900"
+        >
+          <div className="flex items-start gap-2">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+            <div>
+              <p className="font-bold">Enquiry delivery failed</p>
+              <p className="mt-1">{submitError}</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {SITE_CONFIG.contacts.map((c) => (
+                  <a
+                    key={c.id}
+                    href={getWhatsAppUrl(c.whatsappNumber, form.productName || undefined)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-md bg-[#128C7E] px-3 py-1.5 font-semibold text-white hover:bg-[#0e7266]"
+                  >
+                    <MessageCircle className="h-3.5 w-3.5" />
+                    WhatsApp {c.name} ({c.phone})
+                  </a>
+                ))}
+                <a
+                  href={SITE_CONFIG.branch.landlineHref}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-[#B0CAE7] bg-white px-3 py-1.5 font-semibold text-[#0B2545] hover:bg-[#EEF4FA]"
+                >
+                  <Phone className="h-3.5 w-3.5" />
+                  Call {SITE_CONFIG.branch.landline}
+                </a>
+              </div>
+            </div>
+          </div>
         </div>
       )}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label className="mb-1.5 block text-xs font-semibold text-[#0F1D2E]">Full Name *</label>
+          <label htmlFor="enq-fullName" className="mb-1.5 block text-xs font-semibold text-[#0F1D2E]">
+            Full Name *
+          </label>
           <input
+            id="enq-fullName"
+            name="fullName"
             type="text"
             value={form.fullName}
             onChange={(e) => setForm({ ...form, fullName: e.target.value })}
@@ -153,8 +257,12 @@ export function EnquiryForm({
           {errors.fullName && <p className="mt-1 text-[11px] text-red-600">{errors.fullName}</p>}
         </div>
         <div>
-          <label className="mb-1.5 block text-xs font-semibold text-[#0F1D2E]">Company / Institution *</label>
+          <label htmlFor="enq-company" className="mb-1.5 block text-xs font-semibold text-[#0F1D2E]">
+            Company / Institution *
+          </label>
           <input
+            id="enq-company"
+            name="company"
             type="text"
             value={form.company}
             onChange={(e) => setForm({ ...form, company: e.target.value })}
@@ -167,8 +275,12 @@ export function EnquiryForm({
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label className="mb-1.5 block text-xs font-semibold text-[#0F1D2E]">Email Address *</label>
+          <label htmlFor="enq-email" className="mb-1.5 block text-xs font-semibold text-[#0F1D2E]">
+            Email Address *
+          </label>
           <input
+            id="enq-email"
+            name="email"
             type="email"
             value={form.email}
             onChange={(e) => setForm({ ...form, email: e.target.value })}
@@ -178,8 +290,12 @@ export function EnquiryForm({
           {errors.email && <p className="mt-1 text-[11px] text-red-600">{errors.email}</p>}
         </div>
         <div>
-          <label className="mb-1.5 block text-xs font-semibold text-[#0F1D2E]">Phone Number *</label>
+          <label htmlFor="enq-phone" className="mb-1.5 block text-xs font-semibold text-[#0F1D2E]">
+            Phone Number *
+          </label>
           <input
+            id="enq-phone"
+            name="phone"
             type="tel"
             value={form.phone}
             onChange={(e) => setForm({ ...form, phone: e.target.value })}
@@ -192,8 +308,12 @@ export function EnquiryForm({
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label className="mb-1.5 block text-xs font-semibold text-[#0F1D2E]">City</label>
+          <label htmlFor="enq-city" className="mb-1.5 block text-xs font-semibold text-[#0F1D2E]">
+            City
+          </label>
           <input
+            id="enq-city"
+            name="city"
             type="text"
             value={form.city}
             onChange={(e) => setForm({ ...form, city: e.target.value })}
@@ -202,8 +322,12 @@ export function EnquiryForm({
           />
         </div>
         <div>
-          <label className="mb-1.5 block text-xs font-semibold text-[#0F1D2E]">Product Category</label>
+          <label htmlFor="enq-category" className="mb-1.5 block text-xs font-semibold text-[#0F1D2E]">
+            Product Category
+          </label>
           <select
+            id="enq-category"
+            name="productCategory"
             value={form.productCategory}
             onChange={(e) => setForm({ ...form, productCategory: e.target.value })}
             className={inputClass('productCategory')}
@@ -222,8 +346,12 @@ export function EnquiryForm({
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label className="mb-1.5 block text-xs font-semibold text-[#0F1D2E]">Product Name / Model</label>
+          <label htmlFor="enq-productName" className="mb-1.5 block text-xs font-semibold text-[#0F1D2E]">
+            Product Name / Model
+          </label>
           <input
+            id="enq-productName"
+            name="productName"
             type="text"
             value={form.productName}
             onChange={(e) => setForm({ ...form, productName: e.target.value })}
@@ -232,8 +360,12 @@ export function EnquiryForm({
           />
         </div>
         <div>
-          <label className="mb-1.5 block text-xs font-semibold text-[#0F1D2E]">Quantity / Approximate Scope</label>
+          <label htmlFor="enq-quantity" className="mb-1.5 block text-xs font-semibold text-[#0F1D2E]">
+            Quantity / Approximate Scope
+          </label>
           <input
+            id="enq-quantity"
+            name="quantity"
             type="text"
             value={form.quantity}
             onChange={(e) => setForm({ ...form, quantity: e.target.value })}
@@ -244,8 +376,12 @@ export function EnquiryForm({
       </div>
 
       <div>
-        <label className="mb-1.5 block text-xs font-semibold text-[#0F1D2E]">Requirements / Message *</label>
+        <label htmlFor="enq-message" className="mb-1.5 block text-xs font-semibold text-[#0F1D2E]">
+          Requirements / Message *
+        </label>
         <textarea
+          id="enq-message"
+          name="message"
           rows={4}
           value={form.message}
           onChange={(e) => setForm({ ...form, message: e.target.value })}
@@ -259,7 +395,7 @@ export function EnquiryForm({
         {submitting ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" />
-            Submitting...
+            Sending...
           </>
         ) : (
           <>

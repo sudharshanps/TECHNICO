@@ -1,6 +1,7 @@
 import { useMemo, useState, useEffect } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Breadcrumbs } from '../components/Breadcrumbs';
+import { Seo } from '../components/Seo';
 import { ProductFilters, SortOption } from '../components/ProductFilters';
 import { ProductGrid } from '../components/ProductGrid';
 import { useStore } from '../context/StoreContext';
@@ -65,6 +66,20 @@ export function ProductsPage() {
 
   return (
     <div className="min-h-screen bg-[#F4F7FB] pb-20">
+      <Seo
+        title={
+          activeCategoryObj
+            ? `${activeCategoryObj.name} — TECHNICO LABORATORY PRODUCTS`
+            : 'Laboratory Products Catalogue — TECHNICO LABORATORY PRODUCTS'
+        }
+        description={
+          activeCategoryObj
+            ? activeCategoryObj.description
+            : 'Browse authentic modular laboratory furniture, fume hoods, laminar air flow cabinets, biosafety cabinets, FM-approved safety cabinets, and accessories extracted directly from the TECHNICO catalogue.'
+        }
+        path={activeCategoryObj ? `/products/${activeCategoryObj.slug}` : '/products'}
+        image={activeCategoryObj?.image}
+      />
       <section className="border-b border-[#DCE5F0] bg-[#0B2545] py-12 text-white lg:py-16">
         <div className="container-editorial">
           <Breadcrumbs items={breadcrumbItems} light />

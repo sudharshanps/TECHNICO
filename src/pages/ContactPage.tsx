@@ -9,6 +9,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { Breadcrumbs } from '../components/Breadcrumbs';
+import { Seo } from '../components/Seo';
 import { EnquiryForm } from '../components/EnquiryForm';
 import { SITE_CONFIG, getWhatsAppUrl } from '../config/site';
 
@@ -19,6 +20,11 @@ export function ContactPage() {
 
   return (
     <div className="bg-[#F4F7FB] pb-20">
+      <Seo
+        title="Contact & Request a Quote — TECHNICO LABORATORY PRODUCTS"
+        description="Contact TECHNICO Laboratory Products in Ram Nagar, Coimbatore (0422 223 0616) via WhatsApp, phone, or enquiry form for laboratory furniture specifications and quotations."
+        path="/contact"
+      />
       <section className="bg-[#0B2545] py-14 text-white lg:py-20">
         <div className="container-editorial">
           <Breadcrumbs items={[{ label: 'Contact' }]} light />

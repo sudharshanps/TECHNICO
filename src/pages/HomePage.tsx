@@ -17,6 +17,8 @@ import { Hero } from '../components/Hero';
 import { CategorySection } from '../components/CategorySection';
 import { ProductCard } from '../components/ProductCard';
 import { CatalogueDownload } from '../components/CatalogueDownload';
+import { TrustSection } from '../components/TrustSection';
+import { Seo } from '../components/Seo';
 import { Reveal } from '../components/Reveal';
 import { useStore } from '../context/StoreContext';
 import { useWhatsApp } from '../context/WhatsAppContext';
@@ -134,6 +136,11 @@ export function HomePage() {
 
   return (
     <div>
+      <Seo
+        title="TECHNICO LABORATORY PRODUCTS — Engineering Better Laboratories"
+        description="Comprehensive laboratory furniture and equipment solutions designed for modern research, education, pharmaceutical, and industrial environments."
+        path="/"
+      />
       {/* 1. Cinematic Hero */}
       <Hero />
 
@@ -375,7 +382,10 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 9. Catalogue Download */}
+      {/* 9. Trust & Credentials (hidden in production until real details supplied) */}
+      <TrustSection />
+
+      {/* 10. Catalogue Download */}
       <section className="border-t border-[#DCE5F0] bg-white py-20">
         <div className="container-editorial">
           <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">

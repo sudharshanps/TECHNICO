@@ -14,7 +14,7 @@ export const SITE_CONFIG = {
   certificationText: 'ISO Certified Company',
   logoPath: '/assets/logo/technico-logo.png',
   logoWhitePath: '/assets/logo/technico-logo-white.png',
-  domain: 'https://technicolab.in',
+  domain: 'https://technico-labs.netlify.app',
   branch: {
     city: 'Coimbatore',
     address: 'No. 50, Bharathi Street / Patel Road, Ram Nagar, Coimbatore – 641009, Tamil Nadu, India',

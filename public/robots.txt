@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /admin
 
-Sitemap: https://technicolab.in/sitemap.xml
+Sitemap: https://technico-labs.netlify.app/sitemap.xml

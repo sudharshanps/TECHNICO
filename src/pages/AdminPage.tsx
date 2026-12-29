@@ -20,6 +20,7 @@ import {
   X,
 } from 'lucide-react';
 import { AdminSidebar, AdminTab } from '../components/AdminSidebar';
+import { Seo } from '../components/Seo';
 import { auth, isFirebaseConfigured } from '../lib/firebase';
 import {
   deleteCategory,
@@ -64,6 +65,8 @@ const LOG_BADGES: Record<ActivityEntityType, string> = {
   auth: 'bg-amber-100 text-amber-800',
   system: 'bg-slate-200 text-slate-700',
 };
+
+const allowLocalPreview = import.meta.env.DEV && !isFirebaseConfigured;
 
 export function AdminPage() {
   const { products, categories, homepage, refreshData } = useStore();
@@ -121,7 +124,7 @@ export function AdminPage() {
     return () => unsub();
   }, []);
 
-  const isAuthenticated = isFirebaseConfigured ? Boolean(fbUser) : previewUnlocked;
+  const isAuthenticated = isFirebaseConfigured ? Boolean(fbUser) : allowLocalPreview && previewUnlocked;
 
   const notify = (msg: string) => {
     setToast(msg);
@@ -390,6 +393,7 @@ export function AdminPage() {
   if (authChecking) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#F4F7FB]">
+        <Seo title="Admin Portal — TECHNICO" description="Restricted administrator portal." path="/admin" noIndex />
         <Loader2 className="h-8 w-8 animate-spin text-[#1D63B8]" />
       </div>
     );
@@ -399,6 +403,7 @@ export function AdminPage() {
   if (!isAuthenticated) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-[#F4F7FB] px-5 py-12">
+        <Seo title="Admin Portal — TECHNICO" description="Restricted administrator portal." path="/admin" noIndex />
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
@@ -452,24 +457,32 @@ export function AdminPage() {
                   {loggingIn ? 'Signing in...' : 'Sign In Securely'}
                 </button>
               </form>
-            ) : (
+            ) : allowLocalPreview ? (
               <div className="space-y-4">
                 <div className="flex items-start gap-2.5 rounded-lg border border-[#B0CAE7] bg-[#EEF4FA] p-4 text-xs leading-relaxed text-[#0B2545]">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#1D63B8]" />
                   <div>
-                    <p className="font-bold">Firebase Not Connected (Local Preview Mode)</p>
+                    <p className="font-bold">Local Dev Preview Mode</p>
                     <p className="mt-1 text-[#52657A]">
-                      Production Auth, Firestore, Storage, and audit-log rules are ready in{' '}
-                      <code className="rounded bg-white px-1 text-[#0B2545]">firestore.rules</code> and{' '}
-                      <code className="rounded bg-white px-1 text-[#0B2545]">storage.rules</code>. Add your
-                      Firebase config to <code className="rounded bg-white px-1 text-[#0B2545]">.env.local</code>{' '}
-                      to switch from local browser storage to cloud persistence.
+                      Available only during local development (<code>import.meta.env.DEV</code>). Production
+                      builds lock this portal until Firebase credentials are configured.
                     </p>
                   </div>
                 </div>
                 <button type="button" onClick={() => void handlePreviewUnlock()} className="btn-primary w-full">
                   Open Local Preview Dashboard
                 </button>
+              </div>
+            ) : (
+              <div className="space-y-3 text-center">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-[#0B2545]">
+                  <Lock className="h-5 w-5" />
+                </div>
+                <h2 className="text-lg font-bold text-[#0F1D2E]">Admin unavailable</h2>
+                <p className="text-xs leading-relaxed text-[#52657A]">
+                  Administrator authentication is not configured for this deployment. No local preview
+                  bypass is permitted in production.
+                </p>
               </div>
             )}
           </div>
@@ -482,6 +495,7 @@ export function AdminPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-[#F4F7FB] lg:flex-row">
+      <Seo title="Admin Dashboard — TECHNICO" description="Restricted administrator portal." path="/admin" noIndex />
       <AdminSidebar
         activeTab={activeTab}
         onSelectTab={setActiveTab}

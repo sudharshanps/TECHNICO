@@ -1,10 +1,16 @@
 import { Breadcrumbs } from '../components/Breadcrumbs';
+import { Seo } from '../components/Seo';
 import { CatalogueDownload } from '../components/CatalogueDownload';
 import { Info } from 'lucide-react';
 
 export function CataloguesPage() {
   return (
     <div className="bg-[#F4F7FB] pb-20">
+      <Seo
+        title="Catalogue Downloads — TECHNICO LABORATORY PRODUCTS"
+        description="Download the official 28-page TECHNICO Furniture and Equipment full-range PDF catalogue with model codes, dimensions, and specifications."
+        path="/catalogues"
+      />
       <section className="bg-[#0B2545] py-14 text-white lg:py-20">
         <div className="container-editorial">
           <Breadcrumbs items={[{ label: 'Catalogue Downloads' }]} light />
